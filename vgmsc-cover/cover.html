@@ -23,15 +23,29 @@ const PRESETS = {
 };
 const params = new URLSearchParams(location.search);
 const P = PRESETS[params.get('preset')] || PRESETS.x;
-const TITLE = params.get('title') || 'VGMsc';
-const SUB = params.get('sub') || 'VGM SOUND COLLISION';
+const TAGLINE = params.get('tagline') || 'ゲーム音楽DJパーティ';
 const LINKS = ['VGMsc.com', 'IG @vgm_soundcollision', 'X @vgm_sc'];
 
+// palette from vgmsc.com (--primary #ff006e, --secondary #8338ec, --accent #3a86ff, neon green/yellow, cyan)
 const C = {
-  bg0: '#07051a', bg1: '#1a0b3d', bg2: '#3b0f5c',
-  cyan: '#38f6ff', magenta: '#ff3fb4', yellow: '#ffe14d', lime: '#7dff6a',
-  white: '#f4f1ff', grid: '#ff3fb4',
+  bg0: '#010409', bg1: '#0d1117', bg2: '#2a0f52',
+  cyan: '#00ffff', magenta: '#ff006e', yellow: '#ffbe0b', lime: '#06ffa5',
+  purple: '#8338ec', blue: '#3a86ff',
+  white: '#ffffff', grid: '#ff006e',
 };
+
+function loadImage(src) {
+  return new Promise((ok, ng) => { const i = new Image(); i.onload = () => ok(i); i.onerror = ng; i.src = src; });
+}
+// recolor a single-color logo (alpha mask) into any color
+function tint(img, w, h, color) {
+  const o = document.createElement('canvas'); o.width = w; o.height = h;
+  const x = o.getContext('2d'); x.imageSmoothingEnabled = true;
+  x.drawImage(img, 0, 0, w, h);
+  x.globalCompositeOperation = 'source-in';
+  x.fillStyle = color; x.fillRect(0, 0, w, h);
+  return o;
+}
 
 // deterministic RNG so every render is identical
 let seed = 20261217;
@@ -238,20 +252,21 @@ async function render() {
   floor(horizon);
   equalizer(horizon, 0, W, s.h * 0.32);
 
-  // logo
-  const logoSize = snap(Math.min(s.h * P.k, s.w * 0.11));
+  // official logo (vgmsc_logo_bk.png, 845x164, black on transparent)
+  const logoImg = await loadImage('assets/vgmsc_logo_bk.png');
+  const logoSize = snap(Math.min(s.h * P.k, s.w * 0.11)); // reference size for spacing
+  const logoW = snap(Math.min(s.w * 0.62, logoSize * 5.6));
+  const logoH = Math.round(logoW * logoImg.height / logoImg.width);
   const padX = px * 8, padY = px * 6;
-  const subSize = Math.round(logoSize * 0.2 / px) * px || px * 3;
-  const plateH = snap(padY + logoSize + padY + subSize * 1.8 + padY);
+  const subSize = Math.round(logoSize * 0.3 / px) * px || px * 3;
+  const plateH = snap(padY + logoH + padY + subSize * 1.4 + padY);
   const linkFs = Math.round(px * 2.6);
   const waveGap = px * 5, waveAmp = px * 2;
   const blockH = plateH + waveGap + waveAmp * 2 + px * 5 + linkFs * 2;
   const blockTop = s.y + (s.h - blockH) / 2;
-  const logoY = blockTop + padY + logoSize / 2;
-  // dark plate behind text for legibility
-  g.font = `${logoSize}px "Press Start 2P"`;
-  const tw = g.measureText(TITLE).width;
-  g.fillStyle = 'rgba(7,5,26,0.82)';
+  const logoY = blockTop + padY + logoH / 2;
+  const tw = logoW;
+  g.fillStyle = 'rgba(1,4,9,0.84)';
   const plate = { x: snap(cx - tw / 2 - padX), y: snap(blockTop), w: snap(tw + padX * 2), h: plateH };
   g.fillRect(plate.x, plate.y, plate.w, plate.h);
   // pixel border (double line, notched corners)
@@ -264,20 +279,37 @@ async function render() {
   g.fillRect(plate.x + px * 3, plate.y + px * 2, plate.w - px * 6, px);
   g.fillRect(plate.x + px * 3, plate.y + plate.h - px * 3, plate.w - px * 6, px);
 
-  blockText(TITLE, cx, logoY, logoSize, '"Press Start 2P"', {
-    shadow: '#5a1a8a',
-    face: [C.white, '#d8f9ff', C.cyan, '#1fb8d6'],
-  });
+  // glitch-style RGB split like the site's hero logo
+  const lx = snap(cx - logoW / 2), ly = snap(logoY - logoH / 2);
+  const o = Math.max(2, Math.round(logoH * 0.022));
+  g.globalAlpha = 0.9;
+  g.drawImage(tint(logoImg, logoW, logoH, C.purple), lx + o * 2, ly + o * 2);
+  g.globalAlpha = 1;
+  g.globalCompositeOperation = 'lighter';
+  g.drawImage(tint(logoImg, logoW, logoH, C.cyan), lx - o, ly);
+  g.drawImage(tint(logoImg, logoW, logoH, C.magenta), lx + o, ly);
+  g.globalCompositeOperation = 'source-over';
+  g.drawImage(tint(logoImg, logoW, logoH, C.white), lx, ly);
+  // a few horizontal glitch slices
+  for (let i = 0; i < 2; i++) {
+    const sy = Math.round((0.2 + rnd() * 0.6) * logoH), sh = Math.max(2, Math.round(logoH * 0.035));
+    const dx = Math.round((i ? 1 : -1) * logoH * 0.06);
+    g.drawImage(tint(logoImg, logoW, logoH, i % 2 ? C.cyan : C.white), 0, sy, logoW, sh, lx + dx, ly + sy, logoW, sh);
+  }
 
-  // subtitle
-  g.font = `${subSize}px "Press Start 2P"`;
+  // tagline (Japanese pixel font)
+  g.font = `${subSize}px "DotGothic16"`;
   g.textAlign = 'center'; g.textBaseline = 'middle';
-  const subY = logoY + logoSize * 0.5 + padY + subSize * 0.9;
-  g.fillStyle = '#2a0a4a'; g.fillText(SUB, snap(cx + px), snap(subY + px));
-  g.fillStyle = C.yellow; g.fillText(SUB, snap(cx), snap(subY));
+  const subY = logoY + logoH * 0.5 + padY + subSize * 0.7;
+  const sh2 = Math.max(2, Math.round(subSize * 0.06));
+  g.lineJoin = 'round';
+  g.fillStyle = C.purple; g.strokeStyle = C.purple; g.lineWidth = Math.max(1, subSize * 0.05);
+  g.fillText(TAGLINE, cx + sh2, subY + sh2); g.strokeText(TAGLINE, cx + sh2, subY + sh2);
+  g.fillStyle = C.yellow; g.strokeStyle = C.yellow;
+  g.fillText(TAGLINE, cx, subY); g.strokeText(TAGLINE, cx, subY);
 
   // blinking-style cursor arrow
-  const sw = g.measureText(SUB).width;
+  const sw = g.measureText(TAGLINE).width;
   g.fillStyle = C.magenta;
   for (let i = 0; i < 4; i++) g.fillRect(snap(cx - sw / 2 - px * 7 + i * px), snap(subY - px * (4 - i) + px / 2), px, px * (2 * (4 - i)) - px);
 
@@ -287,9 +319,9 @@ async function render() {
 
   // floating notes
   const ns = Math.max(px, snap(logoSize * 0.07));
-  note(plate.x - ns * 12, logoY - logoSize * 0.9, ns, C.yellow);
-  note(plate.x + plate.w + ns * 4, logoY - logoSize * 0.2, ns, C.cyan);
-  note(plate.x + plate.w + ns * 14, logoY - logoSize * 1.0, Math.max(px, snap(ns * 0.7)), C.magenta);
+  note(plate.x - ns * 12, plate.y + ns * 2, ns, C.yellow);
+  note(plate.x + plate.w + ns * 4, plate.y + plate.h * 0.45, ns, C.cyan);
+  note(plate.x + plate.w + ns * 14, plate.y - ns * 2, Math.max(px, snap(ns * 0.7)), C.magenta);
 
   hud();
   links(cx, snap(waveY + waveAmp + px * 5 + linkFs));
