@@ -3,123 +3,93 @@
 <head>
 <meta charset="UTF-8">
 <title>VGMsc cover</title>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Press+Start+2P&family=DotGothic16&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Zilla+Slab:ital,wght@0,700;1,700&family=Inter:ital,wght@0,600;1,500&family=Shippori+Mincho+B1:wght@800&display=swap">
 <style>
   html, body { margin: 0; padding: 0; background: #000; }
-  canvas { display: block; image-rendering: pixelated; }
+  canvas { display: block; }
 </style>
 </head>
 <body>
 <canvas id="c"></canvas>
-<script src="lib.js"></script>
+<script src="print.js"></script>
 <script>
-// ?preset=x | youtube | facebook  (default x)
+// Logo cover in the look of the 4th anniversary flyer.
+// Laid out on a 1500x500 stage, then scaled into each platform's safe area.
+// ?preset=x | youtube | facebook
 const PRESETS = {
-  // X(Twitter) header. Avatar overlaps lower-left, so the logo sits center-right.
-  x:        { w: 1500, h: 500,  safe: { x: 0,   y: 60,  w: 1500, h: 380 }, logoX: 0.58, px: 5, k: 0.26, hudCenter: true },
-  // YouTube banner. Text-safe area for all devices is the centered 1546x423.
-  youtube:  { w: 2560, h: 1440, safe: { x: 507, y: 508, w: 1546, h: 423 }, logoX: 0.5,  px: 8, k: 0.24, hudCenter: false, hudY: 540 },
-  // Facebook page cover (2x of 820x312).
-  facebook: { w: 1640, h: 624,  safe: { x: 0,   y: 80,  w: 1640, h: 464 }, logoX: 0.6,  px: 6, k: 0.26, hudCenter: true },
+  x:        { w: 1500, h: 500,  safe: { x: 0,   y: 0,   w: 1500, h: 500 } },
+  youtube:  { w: 2560, h: 1440, safe: { x: 507, y: 508, w: 1546, h: 423 } },
+  facebook: { w: 1640, h: 624,  safe: { x: 0,   y: 0,   w: 1640, h: 624 } },
 };
 const params = new URLSearchParams(location.search);
-const P = PRESETS[params.get('preset')] || PRESETS.x;
+const preset = PRESETS[params.get('preset')] ? params.get('preset') : 'x';
+const P = PRESETS[preset];
 const TAGLINE = params.get('tagline') || 'ゲーム音楽DJパーティ';
-const LINKS = ['VGMsc.com', 'IG @vgm_soundcollision', 'X @vgm_sc'];
+const RESIDENTS = ['--- mr ---', 'tom2', 'UZUME', 'Bachiko', 'Genkai', 'Natchan']; // as on the flyer
 
 const cv = document.getElementById('c');
 cv.width = P.w; cv.height = P.h;
 const g = cv.getContext('2d');
-g.imageSmoothingEnabled = false;
-const W = P.w, H = P.h, px = P.px;
-const snap = v => Math.round(v / px) * px;
+const W = P.w, H = P.h;
+
+function stage(logoImg) {
+  // left: contact ovals, labelled like the guest ovals on the flyer (kept above the avatar area)
+  const OVALS = [
+    { label: 'Website',   value: 'VGMsc.com',           color: INK.red,   back: INK.cyan,   cx: 200, cy: 72 },
+    { label: 'Instagram', value: '@vgm_soundcollision', color: INK.green, back: INK.purple, cx: 215, cy: 170 },
+    { label: 'X',         value: '@vgm_sc',             color: INK.cyan,  back: INK.yellow, cx: 190, cy: 268 },
+  ];
+  OVALS.forEach((o, i) => {
+    offsetOval(o.cx, o.cy, 185, 46, -0.05 + i * 0.015, o.color, o.back, 9);
+    printText(o.label, o.cx - 140, o.cy - 8, 'italic 500 18px "Inter"', INK.white, null, 0);
+    const vs = fitFont(o.value, s => `700 ${s}px "Zilla Slab"`, 290, 30);
+    printText(o.value, o.cx - 146, o.cy + 24, `700 ${vs}px "Zilla Slab"`, INK.white, 'rgba(0,0,0,0.18)', 2);
+  });
+
+  // centre: purple splash, cyan line triangle, then the logo on top
+  blob(905, 220, 470, 160, INK.purple, 0.2, 3);
+  outlineTriangle([[520, 470], [1010, 40], [1330, 430]], INK.cyan, 10);
+  const lw = 780, lh = lw * logoImg.height / logoImg.width;
+  const lx = 520, ly = 128;
+  g.drawImage(tint(logoImg, lw, lh, 'rgba(60,40,70,0.55)'), lx + 7, ly + 6);
+  g.drawImage(tint(logoImg, lw, lh, INK.white), lx, ly);
+
+  // tagline: red mincho with a pale second impression, slightly slanted like the flyer's "4周年"
+  printText(TAGLINE, 560, 362, '800 50px "Shippori Mincho B1"', INK.red, 'rgba(255,255,255,0.85)', 4, { skew: -0.12 });
+
+  // residents on a slanted cyan tag (bottom right on the flyer, too)
+  const tx = 930, ty = 400, tw = 560, th = 74;
+  g.fillStyle = INK.cyan;
+  g.beginPath(); g.moveTo(tx + 26, ty); g.lineTo(tx + tw, ty - 8); g.lineTo(tx + tw, ty + th); g.lineTo(tx, ty + th + 4); g.closePath(); g.fill();
+  printText('Residents', tx + 40, ty + 24, 'italic 500 17px "Inter"', INK.white, null, 0);
+  const line = RESIDENTS.join('   ');
+  const size = fitFont(line, s => `italic 700 ${s}px "Zilla Slab"`, tw - 70, 28);
+  printText(line, tx + 36, ty + 58, `italic 700 ${size}px "Zilla Slab"`, INK.white, 'rgba(0,0,0,0.2)', 2);
+
+}
 
 async function render() {
-  await document.fonts.load('40px "Press Start 2P"');
-  await document.fonts.load('40px "DotGothic16"');
-  const s = P.safe;
-  const cx = W * P.logoX;
-  const horizon = snap(s.y + s.h * 0.78);
-
-  background();
-  stars();
-  floor(horizon);
-  equalizer(horizon, 0, W, s.h * 0.32);
-
-  // official logo (vgmsc_logo_bk.png, 845x164, black on transparent)
+  await Promise.all(['italic 700 20px "Zilla Slab"', '700 20px "Zilla Slab"', 'italic 500 20px "Inter"', '600 20px "Inter"', '800 20px "Shippori Mincho B1"']
+    .map(f => document.fonts.load(f, TAGLINE + ' Aa')));
   const logoImg = await loadImage('assets/vgmsc_logo_bk.png');
-  const logoSize = snap(Math.min(s.h * P.k, s.w * 0.11)); // reference size for spacing
-  const logoW = snap(Math.min(s.w * 0.62, logoSize * 5.6));
-  const logoH = Math.round(logoW * logoImg.height / logoImg.width);
-  const padX = px * 8, padY = px * 6;
-  const subSize = Math.round(logoSize * 0.3 / px) * px || px * 3;
-  const plateH = snap(padY + logoH + padY + subSize * 1.4 + padY);
-  const linkFs = Math.round(px * 2.6);
-  const waveGap = px * 5, waveAmp = px * 2;
-  const blockH = plateH + waveGap + waveAmp * 2 + px * 5 + linkFs * 2;
-  const blockTop = s.y + (s.h - blockH) / 2;
-  const logoY = blockTop + padY + logoH / 2;
-  const tw = logoW;
-  g.fillStyle = 'rgba(1,4,9,0.84)';
-  const plate = { x: snap(cx - tw / 2 - padX), y: snap(blockTop), w: snap(tw + padX * 2), h: plateH };
-  g.fillRect(plate.x, plate.y, plate.w, plate.h);
-  // pixel border (double line, notched corners)
-  g.fillStyle = C.cyan;
-  g.fillRect(plate.x + px, plate.y, plate.w - px * 2, px);
-  g.fillRect(plate.x + px, plate.y + plate.h - px, plate.w - px * 2, px);
-  g.fillRect(plate.x, plate.y + px, px, plate.h - px * 2);
-  g.fillRect(plate.x + plate.w - px, plate.y + px, px, plate.h - px * 2);
-  g.fillStyle = C.magenta;
-  g.fillRect(plate.x + px * 3, plate.y + px * 2, plate.w - px * 6, px);
-  g.fillRect(plate.x + px * 3, plate.y + plate.h - px * 3, plate.w - px * 6, px);
 
-  // glitch-style RGB split like the site's hero logo
-  const lx = snap(cx - logoW / 2), ly = snap(logoY - logoH / 2);
-  const o = Math.max(2, Math.round(logoH * 0.022));
-  g.globalAlpha = 0.9;
-  g.drawImage(tint(logoImg, logoW, logoH, C.purple), lx + o * 2, ly + o * 2);
-  g.globalAlpha = 1;
-  g.globalCompositeOperation = 'lighter';
-  g.drawImage(tint(logoImg, logoW, logoH, C.cyan), lx - o, ly);
-  g.drawImage(tint(logoImg, logoW, logoH, C.magenta), lx + o, ly);
-  g.globalCompositeOperation = 'source-over';
-  g.drawImage(tint(logoImg, logoW, logoH, C.white), lx, ly);
-  // a few horizontal glitch slices
-  for (let i = 0; i < 2; i++) {
-    const sy = Math.round((0.2 + rnd() * 0.6) * logoH), sh = Math.max(2, Math.round(logoH * 0.035));
-    const dx = Math.round((i ? 1 : -1) * logoH * 0.06);
-    g.drawImage(tint(logoImg, logoW, logoH, i % 2 ? C.cyan : C.white), 0, sy, logoW, sh, lx + dx, ly + sy, logoW, sh);
+  paper();
+  if (preset === 'youtube') {
+    offsetOval(420, 360, 300, 100, -0.12, INK.yellow, INK.red, 14);
+    offsetOval(620, 1120, 240, 80, 0.1, INK.green, INK.purple, 12);
+    blob(2200, 1130, 280, 150, INK.purple, 0.22, 3);
+    outlineTriangle([[1980, 200], [2260, 440], [1880, 470]], INK.red, 10);
   }
 
-  // tagline (Japanese pixel font)
-  g.font = `${subSize}px "DotGothic16"`;
-  g.textAlign = 'center'; g.textBaseline = 'middle';
-  const subY = logoY + logoH * 0.5 + padY + subSize * 0.7;
-  const sh2 = Math.max(2, Math.round(subSize * 0.06));
-  g.lineJoin = 'round';
-  g.fillStyle = C.purple; g.strokeStyle = C.purple; g.lineWidth = Math.max(1, subSize * 0.05);
-  g.fillText(TAGLINE, cx + sh2, subY + sh2); g.strokeText(TAGLINE, cx + sh2, subY + sh2);
-  g.fillStyle = C.yellow; g.strokeStyle = C.yellow;
-  g.fillText(TAGLINE, cx, subY); g.strokeText(TAGLINE, cx, subY);
+  const S = P.safe;
+  const k = Math.min(S.w / 1500, S.h / 500);
+  g.save();
+  g.translate(S.x + (S.w - 1500 * k) / 2, S.y + (S.h - 500 * k) / 2);
+  g.scale(k, k);
+  stage(logoImg);
+  g.restore();
 
-  // blinking-style cursor arrow
-  const sw = g.measureText(TAGLINE).width;
-  g.fillStyle = C.magenta;
-  for (let i = 0; i < 4; i++) g.fillRect(snap(cx - sw / 2 - px * 7 + i * px), snap(subY - px * (4 - i) + px / 2), px, px * (2 * (4 - i)) - px);
-
-  // square wave strip under the plate
-  const waveY = snap(plate.y + plate.h + waveGap + waveAmp);
-  squareWave(waveY, waveAmp, plate.x, plate.x + plate.w, px * 6, C.magenta);
-
-  // floating notes
-  const ns = Math.max(px, snap(logoSize * 0.07));
-  note(plate.x - ns * 12, plate.y + ns * 2, ns, C.yellow);
-  note(plate.x + plate.w + ns * 4, plate.y + plate.h * 0.45, ns, C.cyan);
-  note(plate.x + plate.w + ns * 14, plate.y - ns * 2, Math.max(px, snap(ns * 0.7)), C.magenta);
-
-  hud();
-  links(cx, snap(waveY + waveAmp + px * 5 + linkFs));
-  scanlines();
+  grain(1);
   document.body.dataset.ready = '1';
 }
 render();
