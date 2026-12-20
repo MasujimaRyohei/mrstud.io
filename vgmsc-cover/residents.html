@@ -84,34 +84,34 @@ function photoCard(m, img, i, x, y, w, h) {
 
 function stage(logoImg, imgs) {
   // purple splash and the cyan line triangle behind the lineup
-  blob(1010, 255, 430, 165, INK.purple, 0.2, 2);
-  outlineTriangle([[600, 486], [1090, 58], [1452, 470]], INK.cyan, 10);
+  blob(1010, 285, 430, 160, INK.purple, 0.2, 2);
+  outlineTriangle([[600, 500], [1090, 88], [1452, 486]], INK.cyan, 10);
   // small green offset oval peeking out bottom right
   offsetOval(1430, 478, 110, 36, -0.08, INK.green, INK.yellow, 8);
 
   // logo: white with a grey second impression
   const lw = 400, lh = lw * logoImg.height / logoImg.width;
-  g.drawImage(tint(logoImg, lw, lh, 'rgba(93,90,87,0.8)'), 44 + 4, 40 + 4);
-  g.drawImage(tint(logoImg, lw, lh, INK.white), 44, 40);
+  g.drawImage(tint(logoImg, lw, lh, 'rgba(93,90,87,0.8)'), 44 + 4, 66 + 4);
+  g.drawImage(tint(logoImg, lw, lh, INK.white), 44, 66);
 
   // title oval
-  offsetOval(232, 214, 210, 64, -0.05, INK.red, INK.cyan, 11);
+  offsetOval(232, 224, 210, 60, -0.05, INK.red, INK.cyan, 11);
   // label + name, as the guest ovals on the flyer ("Guest DJ / COSIO")
-  printText('VGMsc crew', 74, 194, 'italic 500 22px "Inter"', INK.white, null, 0);
-  printText('RESIDENTS', 66, 246, '700 52px "Zilla Slab"', INK.white, 'rgba(0,0,0,0.18)', 3);
+  printText('VGMsc crew', 74, 206, 'italic 500 22px "Inter"', INK.white, null, 0);
+  printText('RESIDENTS', 66, 256, '700 52px "Zilla Slab"', INK.white, 'rgba(0,0,0,0.18)', 3);
 
   // tagline in mincho, grey with a pale offset (as the venue line on the flyer)
-  printText('ゲーム音楽DJパーティ', 50, 318, '800 32px "Shippori Mincho B1"', INK.gray, 'rgba(255,255,255,0.7)', 3);
+  printText('ゲーム音楽DJパーティ', 50, 326, '800 32px "Shippori Mincho B1"', INK.gray, 'rgba(255,255,255,0.7)', 3);
 
   // lineup
   // near-square photos so the (mostly landscape) artist photos are not cropped too tight;
   // neighbours overlap a little, like prints pasted side by side
-  const cw = 178, ch = 210, step = 168, x0 = 462, y0 = 112;
+  const cw = 178, ch = 210, step = 168, x0 = 462, y0 = 144;
   MEMBERS.forEach((m, i) => photoCard(m, imgs[i], i, x0 + i * step, y0 + DROP[i], cw, ch));
 
   // links
   g.textAlign = 'right';
-  printText('VGMsc.com    IG @vgm_soundcollision    X @vgm_sc', 1446, 34, '600 17px "Inter"', INK.gray, 'rgba(255,255,255,0.65)', 2, { align: 'right' });
+  printText('VGMsc.com    IG @vgm_soundcollision    X @vgm_sc', 1446, 62, '600 17px "Inter"', INK.gray, 'rgba(255,255,255,0.65)', 2, { align: 'right' });
 }
 
 async function render() {
