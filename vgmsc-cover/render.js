@@ -1,11 +1,11 @@
-// Renders every page x preset to PNG: node vgmsc-cover/render.js [cover|select]
+// Renders every page x preset to PNG: node vgmsc-cover/render.js [cover|residents]
 const { chromium } = require('playwright');
 const path = require('path');
 (async () => {
   const only = process.argv[2];
   const b = await chromium.launch();
   const dir = __dirname;
-  const pages = { cover: 'cover.html', select: 'select.html' };
+  const pages = { cover: 'cover.html', residents: 'residents.html' };
   const sizes = { x: [1500, 500], youtube: [2560, 1440], facebook: [1640, 624] };
   for (const [name, file] of Object.entries(pages)) {
     if (only && only !== name) continue;

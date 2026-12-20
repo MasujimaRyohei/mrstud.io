@@ -2,7 +2,7 @@
 <html lang="ja">
 <head>
 <meta charset="UTF-8">
-<title>VGMsc player select</title>
+<title>VGMsc residents</title>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Zilla+Slab:wght@600;700&family=Inter:ital,wght@0,600;0,800;1,500;1,700&family=Shippori+Mincho+B1:wght@800&display=swap">
 <style>
   html, body { margin: 0; padding: 0; background: #000; }
@@ -13,7 +13,7 @@
 <canvas id="c"></canvas>
 <script src="print.js"></script>
 <script>
-// "Player select" cover with the resident members, in the look of the 4th anniversary flyer.
+// Residents cover with the members' photos, in the look of the 4th anniversary flyer.
 // Everything is laid out on a 1500x500 stage, then scaled into each platform's safe area.
 // ?preset=x | youtube | facebook
 const PRESETS = {
@@ -96,9 +96,9 @@ function stage(logoImg, imgs) {
 
   // title oval
   offsetOval(232, 214, 210, 64, -0.05, INK.red, INK.cyan, 11);
-  printText('Resident DJ / VJ', 70, 194, 'italic 500 22px "Inter"', INK.white, null, 0);
-  const ts = fitFont('PLAYER SELECT', s => `700 ${s}px "Zilla Slab"`, 360, 48);
-  printText('PLAYER SELECT', 62, 242, `700 ${ts}px "Zilla Slab"`, INK.white, 'rgba(0,0,0,0.18)', 3);
+  // label + name, as the guest ovals on the flyer ("Guest DJ / COSIO")
+  printText('VGMsc crew', 74, 194, 'italic 500 22px "Inter"', INK.white, null, 0);
+  printText('RESIDENTS', 66, 246, '700 52px "Zilla Slab"', INK.white, 'rgba(0,0,0,0.18)', 3);
 
   // tagline in mincho, grey with a pale offset (as the venue line on the flyer)
   printText('ゲーム音楽DJパーティ', 50, 318, '800 32px "Shippori Mincho B1"', INK.gray, 'rgba(255,255,255,0.7)', 3);
