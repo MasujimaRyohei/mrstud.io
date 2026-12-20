@@ -32,7 +32,7 @@ const MEMBERS = [
   { name: 'UZUME',      role: 'DJ', img: 'assets/members/uzume.jpg',   fx: 0.37, fy: 0.5,  color: INK.cyan },
   { name: 'Natchan',    role: 'DJ', img: 'assets/members/natchan.jpg', fx: 0.6,  fy: 0.4,  color: INK.green },
   { name: 'Genkai',     role: 'DJ', img: 'assets/members/genkai.jpg',  fit: 'contain',      color: INK.black },
-  { name: 'Bachiko',    role: 'VJ', img: 'assets/members/bachiko.jpg', fx: 0.5,  fy: 0.5,  zoom: 1.45, color: INK.white, ink: INK.gray },
+  { name: 'Bachiko',    role: 'VJ', img: 'assets/members/bachiko.jpg', fx: 0.5,  fy: 0.5,  color: INK.white, ink: INK.gray },
 ];
 const TILT = [-2.6, 1.4, -0.8, 2.1, -1.7, 1.1]; // degrees, so the photos look pasted by hand
 const DROP = [0, 10, -4, 8, -2, 12];            // small vertical stagger
@@ -104,8 +104,10 @@ function stage(logoImg, imgs) {
   printText('ゲーム音楽DJパーティ', 50, 318, '800 32px "Shippori Mincho B1"', INK.gray, 'rgba(255,255,255,0.7)', 3);
 
   // lineup
-  const cw = 146, ch = 236, gap = 18, x0 = 486, y0 = 104;
-  MEMBERS.forEach((m, i) => photoCard(m, imgs[i], i, x0 + i * (cw + gap), y0 + DROP[i], cw, ch));
+  // near-square photos so the (mostly landscape) artist photos are not cropped too tight;
+  // neighbours overlap a little, like prints pasted side by side
+  const cw = 178, ch = 210, step = 168, x0 = 462, y0 = 112;
+  MEMBERS.forEach((m, i) => photoCard(m, imgs[i], i, x0 + i * step, y0 + DROP[i], cw, ch));
 
   // links
   g.textAlign = 'right';
